@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=75.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "activate-agility"
+version = "0.1.0"
+description = "A single-player Pygame game inspired by Activate Games."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Francis Kendrick" }]
+requires-python = ">=3.12"
+dependencies = [
+    "pygame-ce>=2.5",
+    "platformdirs>=4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.8",
+]
+
+[project.scripts]
+activate-agility = "activate_agility.app:main"
+
+[project.urls]
+Repository = "https://github.com/franciskendrick/activate-agility"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
