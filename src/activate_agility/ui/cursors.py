@@ -28,9 +28,9 @@ class NormalCursor:
             display.blit(self.img, self.rect)
 
     def update(self) -> None:
-        mouse_x, mouse_y = pygame.mouse.get_pos()
-        self.rect.x = int(mouse_x / self.metrics.enlarge)
-        self.rect.y = int(mouse_y / self.metrics.enlarge)
+        vx, vy = self.metrics.screen_to_virtual(pygame.mouse.get_pos())
+        self.rect.x = int(vx)
+        self.rect.y = int(vy)
 
 
 class SkillCrosshair:
@@ -47,11 +47,8 @@ class SkillCrosshair:
             display.blit(self.img, self.rect)
 
     def update(self) -> None:
-        mouse_x, mouse_y = pygame.mouse.get_pos()
-        self.rect.center = (
-            int(mouse_x / self.metrics.enlarge),
-            int(mouse_y / self.metrics.enlarge),
-        )
+        vx, vy = self.metrics.screen_to_virtual(pygame.mouse.get_pos())
+        self.rect.center = (int(vx), int(vy))
 
 
 class CursorTransition:
@@ -83,10 +80,8 @@ class CursorTransition:
     def update(self, player: Player) -> None:
         mouse_x, mouse_y = pygame.mouse.get_pos()
         x_offset, y_offset = self.offset
-        self.rect.center = (
-            int((mouse_x - x_offset) / self.metrics.enlarge),
-            int((mouse_y - y_offset) / self.metrics.enlarge),
-        )
+        vx, vy = self.metrics.screen_to_virtual((mouse_x - x_offset, mouse_y - y_offset))
+        self.rect.center = (int(vx), int(vy))
 
         if player.stats["mana"] != player.maximum_stats["mana"] and self.is_finished:
             self.reset()

@@ -43,6 +43,7 @@ class PausedScene(Scene):
             hover_palette=DEFAULT_HOVER_PALETTE,
             window_enlarge=ctx.metrics.enlarge,
             panel_scale=3,
+            screen_to_virtual=ctx.metrics.screen_to_virtual,
         )
         self.status: PauseStatus | None = None
         self.dropdown: PauseDropDown | None = None

@@ -328,9 +328,9 @@ class Player:
         if self.stats["mana"] != self.maximum_stats["mana"]:
             return
 
-        mouse_x, mouse_y = pygame.mouse.get_pos()
-        virtual_x = int(mouse_x / self.metrics.enlarge)
-        virtual_y = int(mouse_y / self.metrics.enlarge)
+        vx, vy = self.metrics.screen_to_virtual(pygame.mouse.get_pos())
+        virtual_x = int(vx)
+        virtual_y = int(vy)
         if not self.metrics.room_rect.collidepoint(virtual_x, virtual_y):
             return
 

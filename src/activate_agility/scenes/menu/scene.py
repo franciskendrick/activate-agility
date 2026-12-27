@@ -34,6 +34,7 @@ class MenuScene(Scene):
             window_enlarge=ctx.metrics.enlarge,
             panel_scale=2,
             draw_scale=2,
+            screen_to_virtual=ctx.metrics.screen_to_virtual,
         )
         self.dropdown = MenuDropDown(ctx.assets)
 

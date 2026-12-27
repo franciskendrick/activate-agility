@@ -1,6 +1,6 @@
 """Reusable hoverable and toggleable pixel-art button groups."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 import pygame
@@ -12,13 +12,14 @@ from activate_agility.utils.color import ColorRGB, palette_swap
 
 @dataclass
 class ButtonState:
-    """Single clickable button with hover image and scaled screen hitbox."""
+    """Single clickable button with hover image and scaled hitboxes."""
 
     is_hovered: bool
     orig_img: pygame.Surface
     hover_img: pygame.Surface
     rect: pygame.Rect
     hitbox: pygame.Rect
+    virtual_hitbox: pygame.Rect
 
 
 @dataclass
@@ -30,6 +31,7 @@ class ToggleButtonState:
     images: dict[str, dict[str, pygame.Surface]]
     rect: pygame.Rect
     hitbox: pygame.Rect
+    virtual_hitbox: pygame.Rect
 
     def current_image(self) -> pygame.Surface:
         toggle_key = "on" if self.enabled else "off"
@@ -50,7 +52,9 @@ class ButtonGroup:
         window_enlarge: float,
         panel_scale: int = 3,
         draw_scale: int = 1,
+        screen_to_virtual: Callable[[tuple[float, float]], tuple[float, float]] | None = None,
     ) -> None:
+        self._screen_to_virtual = screen_to_virtual
         hitbox_scale = panel_scale * window_enlarge
         self.buttons: dict[str, ButtonState] = {}
 
@@ -62,6 +66,12 @@ class ButtonGroup:
                 rect.y * hitbox_scale,
                 rect.width * draw_scale * hitbox_scale,
                 rect.height * draw_scale * hitbox_scale,
+            )
+            virtual_hitbox = pygame.Rect(
+                rect.x * panel_scale,
+                rect.y * panel_scale,
+                rect.width * draw_scale * panel_scale,
+                rect.height * draw_scale * panel_scale,
             )
 
             if draw_scale != 1:
@@ -78,7 +88,13 @@ class ButtonGroup:
                 hover_img=hover_img,
                 rect=rect,
                 hitbox=hitbox,
+                virtual_hitbox=virtual_hitbox,
             )
+
+    def _hit_test(self, button: ButtonState, pos: tuple[int, int]) -> bool:
+        if self._screen_to_virtual is not None:
+            return button.virtual_hitbox.collidepoint(self._screen_to_virtual(pos))
+        return button.hitbox.collidepoint(pos)
 
     def draw(self, display: pygame.Surface) -> None:
         for button in self.buttons.values():
@@ -92,7 +108,7 @@ class ButtonGroup:
     ) -> str | None:
         pos = pygame.mouse.get_pos() if mouse_pos is None else mouse_pos
         for name, button in self.buttons.items():
-            if button.hitbox.collidepoint(pos):
+            if self._hit_test(button, pos):
                 sound.play_button_click()
                 return name
         return None
@@ -100,7 +116,7 @@ class ButtonGroup:
     def handle_hover(self, mouse_pos: tuple[int, int] | None = None) -> None:
         pos = pygame.mouse.get_pos() if mouse_pos is None else mouse_pos
         for button in self.buttons.values():
-            button.is_hovered = button.hitbox.collidepoint(pos)
+            button.is_hovered = self._hit_test(button, pos)
 
 
 class ToggleButtonGroup:
@@ -115,7 +131,9 @@ class ToggleButtonGroup:
         *,
         window_enlarge: float,
         panel_scale: int = 3,
+        screen_to_virtual: Callable[[tuple[float, float]], tuple[float, float]] | None = None,
     ) -> None:
+        self._screen_to_virtual = screen_to_virtual
         hitbox_scale = panel_scale * window_enlarge
         self.buttons: dict[str, ToggleButtonState] = {}
 
@@ -135,6 +153,12 @@ class ToggleButtonGroup:
                 rect.width * hitbox_scale,
                 rect.height * hitbox_scale,
             )
+            virtual_hitbox = pygame.Rect(
+                rect.x * panel_scale,
+                rect.y * panel_scale,
+                rect.width * panel_scale,
+                rect.height * panel_scale,
+            )
 
             self.buttons[name] = ToggleButtonState(
                 is_hovered=False,
@@ -142,7 +166,13 @@ class ToggleButtonGroup:
                 images=swapped,
                 rect=rect,
                 hitbox=hitbox,
+                virtual_hitbox=virtual_hitbox,
             )
+
+    def _hit_test(self, button: ToggleButtonState, pos: tuple[int, int]) -> bool:
+        if self._screen_to_virtual is not None:
+            return button.virtual_hitbox.collidepoint(self._screen_to_virtual(pos))
+        return button.hitbox.collidepoint(pos)
 
     def draw(self, display: pygame.Surface) -> None:
         for button in self.buttons.values():
@@ -155,7 +185,7 @@ class ToggleButtonGroup:
     ) -> str | None:
         pos = pygame.mouse.get_pos() if mouse_pos is None else mouse_pos
         for name, button in self.buttons.items():
-            if button.hitbox.collidepoint(pos):
+            if self._hit_test(button, pos):
                 sound.play_button_click()
                 button.enabled = not button.enabled
                 return name
@@ -164,4 +194,4 @@ class ToggleButtonGroup:
     def handle_hover(self, mouse_pos: tuple[int, int] | None = None) -> None:
         pos = pygame.mouse.get_pos() if mouse_pos is None else mouse_pos
         for button in self.buttons.values():
-            button.is_hovered = button.hitbox.collidepoint(pos)
+            button.is_hovered = self._hit_test(button, pos)
