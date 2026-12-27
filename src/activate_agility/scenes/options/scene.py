@@ -81,6 +81,7 @@ class OptionsScene(Scene):
             hover_palette=DEFAULT_HOVER_PALETTE,
             window_enlarge=ctx.metrics.enlarge,
             panel_scale=3,
+            screen_to_virtual=ctx.metrics.screen_to_virtual,
         )
         self.toggle_buttons = ToggleButtonGroup(
             clip_sheet_y(ctx.assets.load_image("images/scenes/options/toggleable_buttons.png")),
@@ -89,6 +90,7 @@ class OptionsScene(Scene):
             initial_states=ctx.status.options_data.as_dict(),
             window_enlarge=ctx.metrics.enlarge,
             panel_scale=3,
+            screen_to_virtual=ctx.metrics.screen_to_virtual,
         )
         self.origin: SceneId = SceneId.MENU
         self.dropdown: OptionsDropDown | None = None
@@ -134,7 +136,10 @@ class OptionsScene(Scene):
     def _apply_toggle(self, name: str) -> None:
         enabled = self.toggle_buttons.buttons[name].enabled
         setattr(self.ctx.status.options_data, name, enabled)
-        if name == "music":
+        if name == "fullscreen":
+            if self.ctx.on_toggle_fullscreen is not None:
+                self.ctx.on_toggle_fullscreen(enabled)
+        elif name == "music":
             self.ctx.music.set_enabled(enabled)
         elif name == "sound":
             self.ctx.sound.set_enabled(enabled)
