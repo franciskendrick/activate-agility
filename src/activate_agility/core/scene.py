@@ -56,6 +56,7 @@ class SceneTransition:
     origin: SceneId | None = None
     reset_game: bool = False
     resume_game: bool = False
+    skip_animation: bool = False
 
 
 def fit_aspect_size(

@@ -200,7 +200,13 @@ class GameEngine:
         """Pause and render PausedScene immediately before Windows enters a modal drag loop."""
         if self.router.current_id is SceneId.GAME:
             self.ctx.sound.play_pause()
-            self.router.apply(SceneTransition(target=SceneId.PAUSED, origin=SceneId.GAME))
+            self.router.apply(
+                SceneTransition(
+                    target=SceneId.PAUSED,
+                    origin=SceneId.GAME,
+                    skip_animation=True,
+                )
+            )
             self._render_frame()
 
     def run(self) -> None:

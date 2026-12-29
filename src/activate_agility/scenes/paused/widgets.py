@@ -23,7 +23,15 @@ class PauseTiles:
         self.active = True
         self.frame_limit = 7
 
+    def finish(self) -> None:
+        """Jump immediately to the final turned-off (gray) tile frame."""
+        self.active = False
+
     def draw(self, display: pygame.Surface, delta_time: float) -> None:
+        if not self.active:
+            display.blit(self.frames[-1], self.position)
+            return
+
         multiplier = frame_multiplier(delta_time, 3)
         limit = self.frame_limit * multiplier
         if self.idx >= limit:

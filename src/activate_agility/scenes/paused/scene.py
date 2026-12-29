@@ -60,15 +60,20 @@ class PausedScene(Scene):
         )
 
         self.status = PauseStatus(self.ctx.assets, self.ctx.font, score, highscore)
-        self.dropdown = PauseDropDown(
-            self.ctx.assets,
-            self.ctx.font,
-            self.status.score_text,
-            self.status.highscore_text,
-        )
+        if transition.skip_animation:
+            self.dropdown = None
+        else:
+            self.dropdown = PauseDropDown(
+                self.ctx.assets,
+                self.ctx.font,
+                self.status.score_text,
+                self.status.highscore_text,
+            )
         if transition.origin != SceneId.OPTIONS:
             self.tiles = PauseTiles(self.ctx.assets)
             self.ctx.pause_tiles = self.tiles
+        if transition.skip_animation:
+            self.tiles.finish()
 
     def handle_event(self, event: pygame.event.Event) -> SceneTransition | None:
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
