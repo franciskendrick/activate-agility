@@ -54,3 +54,17 @@ def test_resolve_initial_windowed_size() -> None:
     assert resolve_initial_windowed_size((1920, 1080)) == (1280, 720)
     assert resolve_initial_windowed_size((1920, 1080), (960, 540)) == (960, 540)
     assert resolve_initial_windowed_size((1024, 600)) == (1024, 576)
+
+
+def test_set_window_size_maximized_preserves_last_windowed_size() -> None:
+    metrics = WindowMetrics(
+        monitor_size=(1920, 1080),
+        fullscreen=False,
+        last_windowed_size=(1280, 720),
+        window_size=(1280, 720),
+    )
+    metrics.set_window_size(1920, 1009, fullscreen=False, maximized=True)
+    assert metrics.window_size == (1920, 1009)
+    assert metrics.last_windowed_size == (1280, 720)
+    assert metrics.viewport_rect.height == 1009
+    assert metrics.viewport_rect.width == round(1009 * 16 / 9)

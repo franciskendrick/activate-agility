@@ -150,10 +150,17 @@ class WindowMetrics:
         """Uniform scale factor from virtual display to active viewport."""
         return self.viewport_rect.width / max(1, self.virtual_rect.width)
 
-    def set_window_size(self, width: int, height: int, *, fullscreen: bool = False) -> None:
+    def set_window_size(
+        self,
+        width: int,
+        height: int,
+        *,
+        fullscreen: bool = False,
+        maximized: bool = False,
+    ) -> None:
         """Update tracked window size and recompute the centered 16:9 viewport."""
         self.fullscreen = fullscreen
-        if fullscreen:
+        if fullscreen or maximized:
             self.window_size = (max(1, width), max(1, height))
         else:
             snapped = fit_aspect_size(width, height)

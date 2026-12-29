@@ -18,7 +18,11 @@ from activate_agility.core.scene import (
     fit_aspect_size,
     resolve_initial_windowed_size,
 )
-from activate_agility.core.win32_hook import Win32WindowHook, position_borderless_window
+from activate_agility.core.win32_hook import (
+    Win32WindowHook,
+    is_window_maximized,
+    position_borderless_window,
+)
 from activate_agility.entities.player import Player
 from activate_agility.scenes.game.scene import GameScene
 from activate_agility.scenes.gameover.scene import GameOverScene
@@ -171,6 +175,12 @@ class GameEngine:
 
     def _handle_resize(self, width: int, height: int) -> None:
         if self.metrics.fullscreen:
+            return
+        hwnd = pygame.display.get_wm_info().get("window")
+        if is_window_maximized(hwnd):
+            self.metrics.set_window_size(width, height, fullscreen=False, maximized=True)
+            self.metrics.update_delta_time()
+            self._auto_pause_if_playing()
             return
         snapped_w, snapped_h = fit_aspect_size(width, height)
         self.metrics.set_window_size(snapped_w, snapped_h, fullscreen=False)

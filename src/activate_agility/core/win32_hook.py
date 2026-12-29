@@ -105,6 +105,13 @@ def enforce_aspect_rect(
     return (left, top, right, bottom)
 
 
+def is_window_maximized(hwnd: int | None) -> bool:
+    """Return True if the Win32 window is currently maximized (``IsZoomed``)."""
+    if sys.platform != "win32" or not hwnd:
+        return False
+    return bool(ctypes.windll.user32.IsZoomed(hwnd))
+
+
 def position_borderless_window(
     hwnd: int | None,
     width: int,
