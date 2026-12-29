@@ -51,6 +51,8 @@ class PausedScene(Scene):
         ctx.pause_tiles = self.tiles
 
     def on_enter(self, transition: SceneTransition) -> None:
+        if transition.origin == SceneId.GAME and self.ctx.game_scene is not None:
+            self.ctx.game_scene.pause_timers()
         self.ctx.player.state = "standing"
         score = self.ctx.game_scene.score.value if self.ctx.game_scene else 0
         highscore = (

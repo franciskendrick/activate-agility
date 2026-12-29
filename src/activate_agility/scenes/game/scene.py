@@ -43,6 +43,7 @@ class GameScene(Scene):
 
         self.start_of_session = time.perf_counter()
         self.end_of_round: float | None = None
+        self._paused_at: float | None = None
         self.lost_sound_played = False
         self.win_sound_played = False
         self.ability_ready_played = False
@@ -55,8 +56,7 @@ class GameScene(Scene):
         if transition.reset_game:
             self.init_new_game()
         elif transition.resume_game:
-            self.countdown.restart_tick()
-            self.restart_round_timer()
+            self.resume_timers()
 
     def init_new_game(self) -> None:
         """Reset player, score, tiles, audio flags, and timers for a new run."""
@@ -74,6 +74,7 @@ class GameScene(Scene):
         now = time.perf_counter()
         self.start_of_session = now
         self.end_of_round = None
+        self._paused_at = None
         self._set_start_times(now)
 
     def restart_round(self) -> None:
@@ -92,7 +93,24 @@ class GameScene(Scene):
         self.ctx.player.init_winning_state()
 
         self.end_of_round = None
+        self._paused_at = None
         self._set_start_times(time.perf_counter())
+
+    def pause_timers(self) -> None:
+        """Record the timestamp when gameplay was paused (idempotent)."""
+        if self._paused_at is None:
+            self._paused_at = time.perf_counter()
+
+    def resume_timers(self) -> None:
+        """Shift active round timers forward by the exact duration spent paused."""
+        if self._paused_at is None:
+            return
+        paused_duration = max(0.0, time.perf_counter() - self._paused_at)
+        self._paused_at = None
+        self.countdown.shift_time(paused_duration)
+        self.special_color_identifier.shift_time(paused_duration)
+        if self.end_of_round is not None:
+            self.end_of_round += paused_duration
 
     def restart_round_timer(self) -> None:
         self._set_start_times(time.perf_counter())

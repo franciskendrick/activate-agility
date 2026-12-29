@@ -43,6 +43,11 @@ class Countdown:
     def restart_tick(self) -> None:
         self.last_count = time.perf_counter()
 
+    def shift_time(self, elapsed: float) -> None:
+        """Advance internal timers by ``elapsed`` paused seconds to preserve remaining time."""
+        self.start_of_game += elapsed
+        self.last_count += elapsed
+
     def draw(self, display: pygame.Surface) -> None:
         display.blit(*self.title)
         if self.time_is_visible:

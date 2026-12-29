@@ -69,6 +69,10 @@ class SpecialColorIdentifier:
     def set_start_time(self, start_of_game: float) -> None:
         self.start_of_game = start_of_game
 
+    def shift_time(self, elapsed: float) -> None:
+        """Advance the indicator start time by ``elapsed`` paused seconds."""
+        self.start_of_game += elapsed
+
     def update(self, audio: SpecialColorAudioIdentifier) -> None:
         if not self.is_visible and (time.perf_counter() - self.start_of_game) * 1000 >= 250:
             self.is_visible = True
